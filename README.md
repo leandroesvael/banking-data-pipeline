@@ -1,6 +1,6 @@
-# Marketing Analytics Datamart Pipeline
+# Banking Datamart Pipeline
 
-Este repositório contém um projeto completo de pipeline de dados voltado para automação de análises e campanhas de marketing com foco em segmentação de clientes, enriquecimento de dados e geração de audiências.
+This repository contains a complete data pipeline project aimed at automating marketing analytics and campaigns, focusing on customer segmentation, data enrichment, and audience generation.
 
 ## 🔧 Tecnologias utilizadas
 
@@ -13,7 +13,7 @@ Este repositório contém um projeto completo de pipeline de dados voltado para 
 
 ## 📁 Estrutura do projeto
 
-projeto_martech_analytics_datamart/
+project_martech_analytics_datamart/
 ├── config/ # Caminhos centralizados do projeto
 ├── data/ # Arquivos .parquet (ou sintéticos)
 ├── pipeline/ # Scripts de extração e transformação
