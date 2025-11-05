@@ -1,0 +1,50 @@
+-- ------------------------------------------------------------------------------------------------------------
+-- Gerencia de Analytics
+-- Gestor Glaucio Muller
+-- Criado em 01 fev 2025 -- Leandro Esvael
+-- Utilizado no script
+-- Alterado em 16 jun 2025 por -- Iasmin Rocha
+-- Alteração retirada do filtro DATA_FIM = DATE'0001-01-01' na consulta TABELA_SOCIOS
+-- ---------------------------------------------------------------------------------
+
+
+WITH CLIENTES AS (
+	SELECT DISTINCT 
+		COD_CLIENTE
+	FROM BIG.CLIENTE 
+	WHERE IND_PESSOA_FISCAL = 'F' 
+    	AND SISTEMA_ORIGEM_REGISTO <> 'BIG'		 
+		AND IND_CLI_ATIVO_BANRISUL = 'S'
+),
+ATIVOS_12M AS ( -- BUSCA 
+    SELECT DISTINCT 
+        CNPJ_CPF_ESTAB AS COD_CLIENTE,
+        IND_PESSOA_FISCAL_ESTAB
+    FROM BIO.VERO_SUM_ESTAB_MENSAL  
+    WHERE D_VALOR > 0 AND DATA_REFERENCIA >= (SELECT ADD_MONTHS(DATA_REFERENCIA,-11) FROM BIG.CALENDARIO WHERE ULT_PCM='S')
+),
+TABELA_SOCIOS AS (
+    SELECT DISTINCT 
+        A12M.COD_CLIENTE,  
+        CEB.CPF_CNPJ_SOCIO AS SOCIO,                
+        DATA_FIM,
+        CASE 
+            WHEN DATA_FIM = DATE'0001-01-01' THEN 'S'
+            ELSE 'N'
+        END AS ATIVO        
+    FROM ATIVOS_12M A12M
+    LEFT JOIN BIG.COMPOSICAO_EMPRESA_BAL CEB ON A12M.COD_CLIENTE = CEB.COD_CLIENTE
+    WHERE CEB.TIPO_PESSOA ='F' 
+),
+BASE_CPF AS ( 
+    SELECT COD_CLIENTE, 'S' AS SOCIO_VERO
+    FROM ATIVOS_12M
+    WHERE IND_PESSOA_FISCAL_ESTAB = 'F'
+    UNION
+    SELECT DISTINCT SOCIO, 'S' AS SOCIO_VERO
+    FROM TABELA_SOCIOS
+    WHERE ATIVO = 'S' 
+)
+SELECT DISTINCT 
+	C.COD_CLIENTE, COALESCE(SOCIO_VERO,'N') AS SOCIO_VERO
+FROM CLIENTES C LEFT JOIN BASE_CPF BC ON C.COD_CLIENTE = BC.COD_CLIENTE
